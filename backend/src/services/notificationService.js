@@ -98,44 +98,84 @@ export async function sendSimulatedNotifications({ campaignId, channel = "email"
   const notificationRows = [];
   const sends = [];
 
-  for (const customer of customers) {
-    const trackingToken = generateTrackingToken(campaign.id, customer.id);
-    const { promoCode, clickTrackingUrl, openTrackingUrl } = renderMarketingEmail({
-      customerName: customer.name || "Valued Customer",
-      subject: copy.subject,
-      body: copy.body,
-      ctaText: copy.cta,
-      discountPercent: campaign.offerValue || 10,
-      trackingToken,
-      merchantName,
-      targetUrl: `${frontendUrl}?campaign=${campaign.id}&token=${trackingToken}`,
-      baseUrl,
-    });
+  // Helper for batching promises with small delay to respect SMTP rate limits
+  const BATCH_SIZE = 5;
+  for (let i = 0; i < customers.length; i += BATCH_SIZE) {
+    const chunk = customers.slice(i, i + BATCH_SIZE);
 
-    notificationRows.push({
-      campaignId: campaign.id,
-      customerId: customer.id,
-      channel,
-      subject: copy.subject,
-      body: copy.body,
-      cta: copy.cta,
-      emailSent: true,
-      emailError: null,
-      trackingToken,
-      sentAt: now,
-    });
+    await Promise.all(
+      chunk.map(async (customer) => {
+        const trackingToken = generateTrackingToken(campaign.id, customer.id);
+        const { html, text, promoCode, clickTrackingUrl, openTrackingUrl } = renderMarketingEmail({
+          customerName: customer.name || "Valued Customer",
+          subject: copy.subject,
+          body: copy.body,
+          ctaText: copy.cta,
+          discountPercent: campaign.offerValue || 10,
+          trackingToken,
+          merchantName,
+          targetUrl: `${frontendUrl}?campaign=${campaign.id}&token=${trackingToken}`,
+          baseUrl,
+        });
 
-    sends.push({
-      campaignId: campaign.id,
-      customerId: customer.id,
-      customerEmail: customer.email,
-      customerName: customer.name,
-      promoCode,
-      clickTrackingUrl,
-      openTrackingUrl,
-      trackingToken,
-      sentAt: now,
-    });
+        let emailSent = false;
+        let emailError = null;
+
+        if (channel === "email" && customer.email) {
+          try {
+            const dispatchResult = await sendRealEmail({
+              merchantId: campaign.merchantId,
+              to: customer.email,
+              subject: copy.subject,
+              text,
+              html,
+              trackingToken,
+            });
+
+            emailSent = Boolean(dispatchResult.success);
+            emailError = dispatchResult.error || null;
+          } catch (err) {
+            emailSent = false;
+            emailError = err.message;
+            console.error(`[Notify] Failed to send real email to ${customer.email}:`, err.message);
+          }
+        } else {
+          emailSent = false;
+          emailError = "No valid email or unsupported channel";
+        }
+
+        notificationRows.push({
+          campaignId: campaign.id,
+          customerId: customer.id,
+          channel,
+          subject: copy.subject,
+          body: copy.body,
+          cta: copy.cta,
+          emailSent,
+          emailError,
+          trackingToken,
+          sentAt: now,
+        });
+
+        sends.push({
+          campaignId: campaign.id,
+          customerId: customer.id,
+          customerEmail: customer.email,
+          customerName: customer.name,
+          promoCode,
+          clickTrackingUrl,
+          openTrackingUrl,
+          trackingToken,
+          emailSent,
+          sentAt: now,
+        });
+      })
+    );
+
+    // Minor 50ms pause between chunks to ensure smooth connection handling
+    if (i + BATCH_SIZE < customers.length) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
   }
 
   // Bulk commit all notification send records directly to PostgreSQL in 1 single high-speed query
@@ -154,8 +194,8 @@ export async function sendSimulatedNotifications({ campaignId, channel = "email"
       action: "notifications_dispatched",
       entityType: "Campaign",
       entityId: campaign.id,
-      inputSummary: `Dispatched ${sends.length} ${channel} notifications with tracking tokens.`,
-      executionResult: JSON.stringify({ sentCount: sends.length, channel }),
+      inputSummary: `Dispatched ${sends.length} ${channel} notifications with tracking tokens (Live SMTP connected).`,
+      executionResult: JSON.stringify({ sentCount: sends.length, channel, successfulSends: notificationRows.filter(r => r.emailSent).length }),
     },
   });
 
@@ -163,6 +203,7 @@ export async function sendSimulatedNotifications({ campaignId, channel = "email"
     provider: PROVIDER,
     campaignId: campaign.id,
     sentCount: sends.length,
+    successfulSends: notificationRows.filter(r => r.emailSent).length,
     channel,
     notifications: sends,
   };

@@ -189,8 +189,10 @@ export default function QuickstartGuideHero({
                 {/* Embedded Video Player */}
                 <video
                   src="/demo-video.mp4"
+                  poster="/demo-thumbnail.jpg"
                   controls
                   autoPlay
+                  muted
                   playsInline
                   className="h-full w-full object-contain"
                   onError={(e) => {
@@ -218,32 +220,40 @@ export default function QuickstartGuideHero({
                 </div>
               </div>
             ) : (
-              <div className="relative h-full w-full">
-                {/* Poster Background */}
-                <div className="absolute inset-0 bg-gradient-to-tr from-[#181714] via-[#201E1A] to-[#272520] flex items-center justify-center">
-                  <div className="text-center p-6 space-y-2">
+              <div className="relative h-full w-full overflow-hidden">
+                {/* Poster Background Image with Dark Vignette */}
+                <img
+                  src="/demo-thumbnail.jpg"
+                  alt="ARGOES Video Walkthrough Thumbnail"
+                  className="absolute inset-0 h-full w-full object-cover brightness-[0.55] transition-all duration-500 group-hover:scale-105 group-hover:brightness-[0.7]"
+                  onError={(e) => {
+                    e.target.style.display = 'none';
+                  }}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#181714] via-[#181714]/40 to-transparent flex items-center justify-center">
+                  <div className="text-center p-6 space-y-2 relative z-10">
                     <button
                       type="button"
                       onClick={() => setIsPlayingVideo(true)}
-                      className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-r from-[#D97757] to-[#E5A93C] text-[#181714] shadow-[0_0_30px_rgba(217,119,87,0.5)] transition-transform group-hover:scale-110 cursor-pointer"
+                      className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-r from-[#D97757] to-[#E5A93C] text-[#181714] shadow-[0_0_30px_rgba(217,119,87,0.6)] transition-all duration-300 group-hover:scale-110 cursor-pointer"
                       title="Play Demo Video"
                     >
                       <Play className="h-6 w-6 fill-current ml-0.5" />
                     </button>
-                    <p className="font-display text-sm font-bold text-white pt-2">
+                    <p className="font-display text-sm font-bold text-white pt-2 drop-shadow-md">
                       Watch ARGOES 2-Minute Demo Tour
                     </p>
-                    <p className="text-[11px] text-[#9E978E]">
+                    <p className="text-[11px] text-[#DDD6CD] drop-shadow-sm">
                       1080p Full HD Walkthrough · Ingestion to 1-Tap Razorpay Checkout
                     </p>
                   </div>
                 </div>
 
                 {/* Video Badges */}
-                <div className="absolute top-3 left-3 rounded-md bg-black/60 backdrop-blur-md px-2 py-1 text-[10px] font-bold text-white border border-white/10">
+                <div className="absolute top-3 left-3 rounded-md bg-black/70 backdrop-blur-md px-2 py-1 text-[10px] font-bold text-white border border-white/15 shadow-sm">
                   1080p HD
                 </div>
-                <div className="absolute bottom-3 right-3 rounded-md bg-black/60 backdrop-blur-md px-2 py-1 text-[10px] font-mono text-[#DDD6CD] border border-white/10">
+                <div className="absolute bottom-3 right-3 rounded-md bg-black/70 backdrop-blur-md px-2 py-1 text-[10px] font-mono text-[#DDD6CD] border border-white/15 shadow-sm">
                   02:00
                 </div>
               </div>
