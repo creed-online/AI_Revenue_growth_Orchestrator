@@ -3,6 +3,7 @@ import { prisma } from "../lib/prisma.js";
 import { encrypt, decrypt, maskSecret } from "../lib/encryption.js";
 import { resolveMerchantId } from "../middleware/auth.js";
 import { testSmtpConnection } from "../services/emailService.js";
+import { renderMarketingEmail } from "../services/emailTemplateEngine.js";
 import { sendWhatsAppMessage, WHATSAPP_TEMPLATES, renderWhatsAppTemplate } from "../services/whatsappService.js";
 
 const router = express.Router();

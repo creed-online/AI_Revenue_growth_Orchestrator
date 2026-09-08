@@ -1,6 +1,7 @@
 import { prisma } from "../lib/prisma.js";
 import { callModel, PROVIDER } from "../config/aiClient.js";
 import { sendRealEmail, isRealEmail } from "./emailService.js";
+import { renderMarketingEmail } from "./emailTemplateEngine.js";
 
 /**
  * Determines if a customer should be notified based on their preferences and history

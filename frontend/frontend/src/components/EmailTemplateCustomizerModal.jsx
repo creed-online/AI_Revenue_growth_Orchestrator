@@ -55,6 +55,7 @@ export default function EmailTemplateCustomizerModal({ isOpen, onClose }) {
 
   const [renderedPreview, setRenderedPreview] = useState(null);
   const [previewLoading, setPreviewLoading] = useState(false);
+  const [previewError, setPreviewError] = useState(null);
 
   // Load merchant integration settings
   const { data: integrations } = useQuery({
@@ -92,6 +93,7 @@ export default function EmailTemplateCustomizerModal({ isOpen, onClose }) {
     const updatePreview = async () => {
       try {
         setPreviewLoading(true);
+        setPreviewError(null);
         const res = await previewEmailTemplate({
           merchantName: brandName || merchant?.businessName || "Your Store",
           headerTitle,
@@ -105,9 +107,14 @@ export default function EmailTemplateCustomizerModal({ isOpen, onClose }) {
         });
         if (isMounted && res?.html) {
           setRenderedPreview(res);
+        } else if (isMounted && res?.error) {
+          setPreviewError(res.error);
         }
       } catch (err) {
         console.error("Preview render failed:", err);
+        if (isMounted) {
+          setPreviewError(err.response?.data?.error || err.message || "Failed to render template preview");
+        }
       } finally {
         if (isMounted) setPreviewLoading(false);
       }
@@ -490,6 +497,40 @@ export default function EmailTemplateCustomizerModal({ isOpen, onClose }) {
                     className="w-full min-h-[520px] rounded-2xl border border-[rgba(220,205,185,0.15)] bg-transparent"
                     style={{ height: "540px" }}
                   />
+                ) : previewError ? (
+                  <div className="flex flex-col items-center justify-center p-8 text-center text-[#f43f5e] bg-[#1a1114] rounded-2xl border border-rose-500/20">
+                    <p className="text-xs font-bold mb-1">Preview Generation Failed</p>
+                    <p className="text-[11px] text-[#9E978E] mb-3">{previewError}</p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPreviewLoading(true);
+                        setPreviewError(null);
+                        previewEmailTemplate({
+                          merchantName: brandName || merchant?.businessName || "Your Store",
+                          headerTitle,
+                          body: bodyText,
+                          ctaText,
+                          discountPercent: 15,
+                          productName: "Organic Whey Protein 1kg",
+                          accentColor,
+                          theme,
+                          footerText,
+                        })
+                          .then((res) => {
+                            if (res?.html) setRenderedPreview(res);
+                            else if (res?.error) setPreviewError(res.error);
+                          })
+                          .catch((err) => {
+                            setPreviewError(err.response?.data?.error || err.message || "Failed to load preview");
+                          })
+                          .finally(() => setPreviewLoading(false));
+                      }}
+                      className="rounded-lg bg-rose-500/20 border border-rose-500/30 px-3 py-1.5 text-xs text-rose-300 hover:bg-rose-500/30 transition"
+                    >
+                      Retry Rendering
+                    </button>
+                  </div>
                 ) : (
                   <div className="flex flex-col items-center justify-center p-12 text-center text-[#9E978E]">
                     <RefreshCw className="h-6 w-6 animate-spin mb-2 text-[#2dd4a8]" />
