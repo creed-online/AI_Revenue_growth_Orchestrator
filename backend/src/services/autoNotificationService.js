@@ -55,9 +55,15 @@ export async function sendAutomatedReplenishmentEmail({
   discountPercent,
   merchantId,
 }) {
-  const system = `You write short, warm marketing notification copy for an e-commerce replenishment campaign. Do NOT invent or change the discount percentage, product, or any numbers — use exactly what is given. Keep it concise: one subject line, one short body (2-3 sentences), one call-to-action phrase.`;
+  const merchant = await prisma.merchant.findUnique({
+    where: { id: Number(merchantId) },
+    include: { integration: true },
+  });
+  const merchantName = merchant?.integration?.senderName?.trim() || merchant?.businessName?.trim() || "Your Store";
 
-  const user = `Write an email notification for customer "${customerName}" about replenishing their ${productName}. Discount offered: ${discountPercent}%. Product price: ₹${productPrice}. Respond ONLY as JSON: {"subject": "...", "body": "...", "cta": "..."}`;
+  const system = `You write short, warm marketing notification copy for an e-commerce replenishment campaign for "${merchantName}". Do NOT invent or change the discount percentage, product, or any numbers — use exactly what is given. Keep it concise: one subject line, one short body (2-3 sentences), one call-to-action phrase.`;
+
+  const user = `Write an email notification for customer "${customerName}" about replenishing their ${productName}. Brand: "${merchantName}". Discount offered: ${discountPercent}%. Product price: ₹${productPrice}. Respond ONLY as JSON: {"subject": "...", "body": "...", "cta": "..."}`;
 
   const resp = await callModel({
     system,
@@ -89,22 +95,22 @@ export async function sendAutomatedReplenishmentEmail({
   });
 
   if (customerEmail && isRealEmail(customerEmail)) {
-    const htmlBody = `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-        <h2 style="color: #2dd4a8;">${copy.subject || "Your Replenishment Offer"}</h2>
-        <p>${copy.body}</p>
-        <p><a href="#" style="background: #2dd4a8; color: #070b12; padding: 12px 24px; text-decoration: none; border-radius: 8px; display: inline-block;">${copy.cta || "Claim Offer"}</a></p>
-        <hr style="margin: 20px 0; border-color: #1c2a3d;" />
-        <p style="font-size: 12px; color: #8b9bb4;">AI Revenue Growth Orchestrator</p>
-      </div>
-    `;
-    const textBody = `${copy.subject || "Your Replenishment Offer"}\n\n${copy.body}\n\n${copy.cta || "Claim Offer"}`;
+    const { html, text } = renderMarketingEmail({
+      customerName,
+      subject: copy.subject || `Your ${discountPercent}% Replenishment Offer`,
+      body: copy.body,
+      ctaText: copy.cta || "Claim Offer",
+      discountPercent,
+      productName,
+      merchantName,
+    });
 
     const emailResult = await sendRealEmail({
+      merchantId,
       to: customerEmail,
       subject: copy.subject || `Your ${discountPercent}% Replenishment Offer`,
-      text: textBody,
-      html: htmlBody,
+      text,
+      html,
     });
 
     send.emailSent = emailResult.success;

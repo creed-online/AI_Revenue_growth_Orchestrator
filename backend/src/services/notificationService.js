@@ -20,7 +20,11 @@ function generateTrackingToken(campaignId, customerId) {
 export async function sendSimulatedNotifications({ campaignId, channel = "email" }) {
   const campaign = await prisma.campaign.findUnique({
     where: { id: Number(campaignId) },
-    include: { merchant: true },
+    include: {
+      merchant: {
+        include: { integration: true },
+      },
+    },
   });
 
   if (!campaign) return { error: "not_found" };
@@ -57,18 +61,33 @@ export async function sendSimulatedNotifications({ campaignId, channel = "email"
 
   console.log(`[Notify] Processing ${customers.length} recipients for Campaign ${campaign.id}...`);
 
-  const merchantName = campaign.merchant?.name || "RakshFit Nutrition";
+  const integration = campaign.merchant?.integration;
+  const merchantName =
+    integration?.senderName?.trim() ||
+    campaign.merchant?.businessName?.trim() ||
+    "Your Store";
+
+  // Parse merchant template preferences if stored in integration
+  let templateConfig = {};
+  if (integration?.selectedTemplate) {
+    try {
+      if (integration.selectedTemplate.startsWith("{")) {
+        templateConfig = JSON.parse(integration.selectedTemplate);
+      }
+    } catch {}
+  }
+
   const baseUrl = process.env.BACKEND_URL || "http://localhost:3000";
   const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
 
   // 1. Generate high-converting AI marketing copy once for the campaign
-  const system = `You write short, persuasive marketing notification copy for an e-commerce campaign. Do NOT invent numbers — use exactly the discount provided. Keep it concise: one engaging subject line, one 2-sentence body, and one short call-to-action phrase.`;
-  const user = `Write a personalized ${channel} message for campaign "${campaign.name}". Offer: ${campaign.offerValue || 10}% OFF. Respond ONLY as valid JSON: {"subject": "...", "body": "...", "cta": "..."}`;
+  const system = `You write short, persuasive marketing notification copy for an e-commerce campaign for brand "${merchantName}". Do NOT invent numbers — use exactly the discount provided. Keep it concise: one engaging subject line, one 2-sentence body, and one short call-to-action phrase.`;
+  const user = `Write a personalized ${channel} message for brand "${merchantName}" campaign "${campaign.name}". Offer: ${campaign.offerValue || 10}% OFF. Respond ONLY as valid JSON: {"subject": "...", "body": "...", "cta": "..."}`;
 
   let copy = {
     subject: `Exclusive ${campaign.offerValue || 10}% OFF — ${campaign.name}`,
-    body: `We have unlocked a special ${campaign.offerValue || 10}% discount on your next order. Don't miss out on your member benefits.`,
-    cta: `Claim ${campaign.offerValue || 10}% OFF Now`,
+    body: `We have unlocked a special ${campaign.offerValue || 10}% discount on your next order from ${merchantName}. Don't miss out on your member benefits.`,
+    cta: templateConfig.ctaText || `Claim ${campaign.offerValue || 10}% OFF Now`,
   };
 
   try {
@@ -85,7 +104,7 @@ export async function sendSimulatedNotifications({ campaignId, channel = "email"
         copy = {
           subject: parsed.subject || copy.subject,
           body: parsed.body,
-          cta: parsed.cta || copy.cta,
+          cta: templateConfig.ctaText || parsed.cta || copy.cta,
         };
       }
     }
@@ -114,6 +133,10 @@ export async function sendSimulatedNotifications({ campaignId, channel = "email"
           discountPercent: campaign.offerValue || 10,
           trackingToken,
           merchantName,
+          headerTitle: templateConfig.headerTitle || copy.subject,
+          accentColor: templateConfig.accentColor || "#2dd4a8",
+          theme: templateConfig.theme || "dark",
+          footerText: templateConfig.footerText || null,
           targetUrl: `${frontendUrl}?campaign=${campaign.id}&token=${trackingToken}`,
           baseUrl,
         });

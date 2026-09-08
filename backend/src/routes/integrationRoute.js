@@ -31,11 +31,32 @@ router.get("/", async (req, res) => {
       });
     }
 
+    const merchant = await prisma.merchant.findUnique({
+      where: { id: merchantId },
+    });
+
+    let templateConfig = {
+      brandName: integration.senderName || merchant?.businessName || "Your Store",
+      headerTitle: "Exclusive Offer Just for You",
+      body: "We noticed it might be time to restock your favorites. Enjoy a special discount on your next order.",
+      ctaText: "Claim Your Offer",
+      accentColor: "#2dd4a8",
+      theme: "dark",
+      footerText: "",
+    };
+    if (integration.selectedTemplate && integration.selectedTemplate.startsWith("{")) {
+      try {
+        templateConfig = { ...templateConfig, ...JSON.parse(integration.selectedTemplate) };
+      } catch {}
+    }
+
     res.json({
       merchantId: integration.merchantId,
+      merchantBusinessName: merchant?.businessName || "Your Store",
       isSandboxMode: integration.isSandboxMode,
       defaultTone: integration.defaultTone,
       selectedTemplate: integration.selectedTemplate,
+      templateConfig,
 
       // SMTP status & masked config
       smtp: {
@@ -44,7 +65,7 @@ router.get("/", async (req, res) => {
         port: integration.smtpPort || 587,
         user: integration.smtpUser || "",
         senderEmail: integration.senderEmail || "",
-        senderName: integration.senderName || "",
+        senderName: integration.senderName || merchant?.businessName || "",
         isConfigured: Boolean(integration.smtpHost && integration.smtpUser),
         isVerified: integration.emailVerified,
       },
@@ -78,7 +99,7 @@ router.get("/", async (req, res) => {
 
 /**
  * POST /api/integrations
- * Updates encrypted credentials, preferences, and sandbox status.
+ * Updates encrypted credentials, preferences, template customization, and sandbox status.
  */
 router.post("/", async (req, res) => {
   try {
@@ -87,20 +108,26 @@ router.post("/", async (req, res) => {
       isSandboxMode,
       defaultTone,
       selectedTemplate,
+      templateConfig,
       smtp,
       whatsapp,
       razorpay,
     } = req.body;
-
-    const existing = await prisma.merchantIntegration.findUnique({
-      where: { merchantId },
-    });
 
     const updateData = {};
 
     if (isSandboxMode !== undefined) updateData.isSandboxMode = Boolean(isSandboxMode);
     if (defaultTone) updateData.defaultTone = String(defaultTone);
     if (selectedTemplate) updateData.selectedTemplate = String(selectedTemplate);
+
+    if (templateConfig) {
+      updateData.selectedTemplate = typeof templateConfig === "object"
+        ? JSON.stringify(templateConfig)
+        : String(templateConfig);
+      if (templateConfig.brandName) {
+        updateData.senderName = String(templateConfig.brandName);
+      }
+    }
 
     // SMTP Updates
     if (smtp) {
@@ -164,6 +191,60 @@ router.post("/", async (req, res) => {
   } catch (error) {
     console.error("[Integrations] Error updating settings:", error);
     res.status(500).json({ error: "Failed to save integration settings", message: error.message });
+  }
+});
+
+/**
+ * POST /api/integrations/preview-email-template
+ * Live renderer for testing custom merchant template styling.
+ */
+router.post("/preview-email-template", async (req, res) => {
+  try {
+    const merchantId = resolveMerchantId(req, 1);
+    const merchant = await prisma.merchant.findUnique({
+      where: { id: merchantId },
+    });
+
+    const {
+      customerName = "Varun Saxena",
+      subject = "Exclusive 15% Off Your Next Restock!",
+      body = "We noticed your supply might be running low. Claim your special discount on your next order.",
+      ctaText = "Claim 15% OFF Now",
+      discountPercent = 15,
+      productName = "Whey Protein Isolate (1kg)",
+      merchantName = merchant?.businessName || "Your Store",
+      headerTitle,
+      accentColor = "#2dd4a8",
+      theme = "dark",
+      footerText,
+    } = req.body;
+
+    const rendered = renderMarketingEmail({
+      customerName,
+      subject,
+      body,
+      ctaText,
+      discountPercent,
+      productName,
+      merchantName,
+      headerTitle,
+      accentColor,
+      theme,
+      footerText,
+      trackingToken: `trk_preview_${Date.now()}`,
+    });
+
+    res.json({
+      success: true,
+      html: rendered.html,
+      text: rendered.text,
+      promoCode: rendered.promoCode,
+      clickTrackingUrl: rendered.clickTrackingUrl,
+      openTrackingUrl: rendered.openTrackingUrl,
+    });
+  } catch (error) {
+    console.error("[Integrations] Preview render error:", error);
+    res.status(500).json({ success: false, error: error.message });
   }
 });
 

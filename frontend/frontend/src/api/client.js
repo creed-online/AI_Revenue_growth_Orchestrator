@@ -227,6 +227,11 @@ export const fetchWhatsAppTemplates = async () => {
   return response.data;
 };
 
+export const previewEmailTemplate = async (data) => {
+  const response = await api.post("/integrations/preview-email-template", data);
+  return response.data;
+};
+
 // Executive Export APIs
 export const fetchExportSummary = async () => {
   const response = await api.get("/export/summary");

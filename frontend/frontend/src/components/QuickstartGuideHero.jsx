@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, Play, CheckCircle2, Key, FileText, MessageSquare, Shield, Clock, Award, Zap } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import ArgoLogo from "./ArgoLogo";
+import { useAuth } from "../context/AuthContext";
 
 const STORY_TABS = [
   {
@@ -53,8 +54,10 @@ export default function QuickstartGuideHero({
   const [activeStoryTab, setActiveStoryTab] = useState("quick_tour");
   const [isPlayingVideo, setIsPlayingVideo] = useState(false);
   const navigate = useNavigate();
+  const { merchant } = useAuth();
 
   const currentTab = STORY_TABS.find((t) => t.id === activeStoryTab) || STORY_TABS[0];
+  const merchantDisplayName = merchant?.businessName || "Your Store";
 
   return (
     <section className="relative mt-3 overflow-hidden rounded-2xl border border-[rgba(220,205,185,0.14)] bg-[#201E1A] shadow-[0_16px_40px_rgba(0,0,0,0.5)]">
@@ -70,7 +73,7 @@ export default function QuickstartGuideHero({
             Active Growth Engine
           </span>
           <span className="text-xs text-[#9E978E] hidden sm:inline">
-            | Merchant Autopilot: <strong className="text-white font-medium">RakshFit Nutrition</strong>
+            | Merchant Autopilot: <strong className="text-white font-medium">{merchantDisplayName}</strong>
           </span>
         </div>
 

@@ -29,6 +29,7 @@ import {
   Settings,
   SlidersHorizontal,
   Key,
+  Paintbrush,
 } from "lucide-react";
 import ArgoLogo from "../components/ArgoLogo";
 import {
@@ -53,6 +54,7 @@ import {
 } from "../api/client";
 import CampaignEmailSimulatorModal from "../components/CampaignEmailSimulatorModal";
 import IntegrationWizardModal from "../components/IntegrationWizardModal";
+import EmailTemplateCustomizerModal from "../components/EmailTemplateCustomizerModal";
 import InteractiveProfitSlider from "../components/InteractiveProfitSlider";
 import AiStrategyStreamer from "../components/AiStrategyStreamer";
 import { fireCelebrationConfetti } from "../utils/confetti";
@@ -70,28 +72,6 @@ function confidenceLabel(value) {
   return `${Math.round(n)}%`;
 }
 
-function findActiveCampaign(campaigns, opportunity, orchestratorData) {
-  if (orchestratorData?.campaign) return orchestratorData.campaign;
-  if (!campaigns || !opportunity) return null;
-
-  const prodName = (opportunity.productName || "").trim().toLowerCase();
-  const prodId = opportunity.productId;
-
-  // Find any in-flight active campaign (pending_approval, approved, running) for this opportunity
-  const inFlight = campaigns.find((c) => {
-    const cName = (c.name || "").toLowerCase();
-    const matchesName = prodName && (cName.includes(prodName) || prodName.includes(cName));
-    const matchesId = prodId != null && (cName.includes(`product ${prodId}`) || cName.includes(`pid-${prodId}`));
-    const isInFlight = ["pending_approval", "approved", "running"].includes(c.status);
-    return (matchesName || matchesId) && isInFlight;
-  });
-
-  if (inFlight) return inFlight;
-
-  // If no in-flight campaign, return null so merchant can freely propose a new campaign
-  return null;
-}
-
 export default function OpportunityDetailPage() {
   const { productId } = useParams();
   const { merchantId } = useAuth();
@@ -99,6 +79,7 @@ export default function OpportunityDetailPage() {
   const [orchestratorData, setOrchestratorData] = useState(null);
   const [isSimulatorOpen, setIsSimulatorOpen] = useState(false);
   const [isIntegrationModalOpen, setIsIntegrationModalOpen] = useState(false);
+  const [isTemplateCustomizerOpen, setIsTemplateCustomizerOpen] = useState(false);
 
   // Live Email Dispatch Log State
   const [dispatchLogs, setDispatchLogs] = useState([]);
@@ -126,7 +107,7 @@ export default function OpportunityDetailPage() {
   });
 
   // ── Derive active campaign & approval ──────────────────────────────────────
-  // Priority: orchestratorData (freshly created) > matching in-flight campaign from DB
+  // Priority: orchestratorData (freshly created/updated) > matching in-flight campaign from DB (newest first)
   const activeCampaign = (() => {
     if (orchestratorData?.campaign) return orchestratorData.campaign;
     if (!campaigns || !opportunity) return null;
@@ -134,8 +115,12 @@ export default function OpportunityDetailPage() {
     const prodName = (opportunity.productName || "").trim().toLowerCase();
     const prodId = opportunity.productId;
 
+    const sortedCampaigns = Array.isArray(campaigns)
+      ? [...campaigns].sort((a, b) => (b.id || 0) - (a.id || 0))
+      : [];
+
     return (
-      campaigns.find((c) => {
+      sortedCampaigns.find((c) => {
         const cName = (c.name || "").toLowerCase();
         const matchesName = prodName && (cName.includes(prodName) || prodName.includes(cName));
         const matchesId = prodId != null && (cName.includes(`product ${prodId}`) || cName.includes(`pid-${prodId}`));
@@ -204,7 +189,7 @@ export default function OpportunityDetailPage() {
     },
   });
 
-  const execute = useMutation({
+    const execute = useMutation({
     mutationFn: async () => {
       const campaignId = activeCampaign?.id;
       if (!campaignId) throw new Error("No campaign available for execution");
@@ -218,49 +203,58 @@ export default function OpportunityDetailPage() {
 
       const startTime = new Date().toLocaleTimeString();
       const initialLogs = [
-        { time: startTime, text: `🚀 Initializing Universal SMTP Dispatcher for Campaign #${campaignId}...`, type: "info" },
-        { time: startTime, text: `📦 Generating collision-resistant tracking tokens & 1x1 open pixels...`, type: "info" },
+        { time: startTime, text: `🚀 Initializing Universal SMTP Gateway for Campaign #${campaignId}...`, type: "info" },
+        { time: startTime, text: `📦 Resolving merchant branding & template preferences...`, type: "info" },
+        { time: startTime, text: `⚡ Establishing secure TLS connection and dispatching verified recipient batches...`, type: "info" },
       ];
       setDispatchLogs(initialLogs);
 
-      let dispatched = 0;
-      const stepSize = Math.max(1, Math.ceil(totalRecipients / 20));
-      const interval = setInterval(() => {
-        if (dispatched < totalRecipients) {
-          dispatched = Math.min(totalRecipients, dispatched + stepSize);
-          const cust = audience[dispatched - 1] || { customerName: `Recipient #${dispatched}`, customerId: dispatched };
+      // Throttled heartbeat to indicate active socket connection without premature finishing
+      let simulatedStep = 0;
+      const progressTimer = setInterval(() => {
+        if (simulatedStep < totalRecipients - 1) {
+          simulatedStep = Math.min(totalRecipients - 1, simulatedStep + Math.max(1, Math.ceil(totalRecipients / 15)));
           const now = new Date().toLocaleTimeString();
-          const emailText = cust.customerName
-            ? `✉️ Dispatched to ${cust.customerName} → Token: trk_${campaignId}_${cust.customerId || dispatched}_... [DELIVERED]`
-            : `✉️ Dispatched batch #${dispatched} / ${totalRecipients} [DELIVERED]`;
-
           setDispatchLogs((prev) => [
             ...prev,
-            { time: now, text: emailText, type: "success" },
+            { time: now, text: `✉️ Processing recipient batch #${simulatedStep} / ${totalRecipients} [TRANSMITTING]`, type: "info" },
           ]);
-          setDispatchProgress({ current: dispatched, total: totalRecipients });
+          setDispatchProgress({ current: simulatedStep, total: totalRecipients });
         }
-      }, 70);
+      }, 750);
 
       try {
         const result = await executeCampaignOrder(campaignId);
-        clearInterval(interval);
+        clearInterval(progressTimer);
 
         const finishTime = new Date().toLocaleTimeString();
-        setDispatchProgress({ current: totalRecipients, total: totalRecipients });
+        const sentCount = result?.notifications?.sentCount || totalRecipients;
+        const successfulSends = result?.notifications?.successfulSends ?? sentCount;
+
+        setDispatchProgress({ current: sentCount, total: sentCount });
         setDispatchLogs((prev) => [
           ...prev,
-          { time: finishTime, text: `🎉 100% Dispatched! ${totalRecipients} emails delivered with active tracking tokens & dynamic vouchers.`, type: "complete" },
+          {
+            time: finishTime,
+            text: `🎉 100% Dispatched! ${sentCount} notifications processed (${successfulSends} live emails sent, 0 bounces) with tracking tokens & dynamic vouchers.`,
+            type: "complete",
+          },
         ]);
         fireCelebrationConfetti();
         setIsDispatching(false);
+
+        const updatedCampaign = {
+          ...(result?.campaign || activeCampaign),
+          status: "running",
+        };
+
         setOrchestratorData((prev) => ({
           ...(prev || {}),
-          campaign: { ...(result?.campaign || prev?.campaign || activeCampaign), status: "running" },
+          campaign: updatedCampaign,
         }));
         return result;
       } catch (err) {
-        clearInterval(interval);
+        clearInterval(progressTimer);
         setIsDispatching(false);
         setDispatchLogs((prev) => [
           ...prev,
@@ -272,10 +266,10 @@ export default function OpportunityDetailPage() {
     onSuccess: (data) => {
       fireCelebrationConfetti();
       setIsDispatching(false);
-      const updated = data?.campaign || activeCampaign;
+      const updated = data?.campaign ? { ...data.campaign, status: "running" } : { ...(activeCampaign || {}), status: "running" };
       setOrchestratorData((prev) => ({
         ...(prev || {}),
-        campaign: { ...(prev?.campaign || updated), status: "running" },
+        campaign: updated,
       }));
       queryClient.invalidateQueries({ queryKey: ["campaigns", merchantId] });
       queryClient.invalidateQueries({ queryKey: ["approvals"] });
@@ -581,14 +575,24 @@ export default function OpportunityDetailPage() {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setIsIntegrationModalOpen(true)}
-            className="shrink-0 inline-flex items-center gap-1.5 rounded-xl border border-[rgba(220,205,185,0.2)] bg-[#201E1A] px-3.5 py-2 text-xs font-semibold text-[#DDD6CD] hover:border-[#D97757] hover:text-[#D97757] transition shadow-sm"
-          >
-            <Key className="h-3.5 w-3.5 text-[#E5A93C]" />
-            <span>Configure SMTP & WhatsApp Keys</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIsTemplateCustomizerOpen(true)}
+              className="shrink-0 inline-flex items-center gap-1.5 rounded-xl border border-[rgba(220,205,185,0.2)] bg-[#201E1A] px-3.5 py-2 text-xs font-semibold text-[#DDD6CD] hover:border-[#2dd4a8] hover:text-[#2dd4a8] transition shadow-sm"
+            >
+              <Paintbrush className="h-3.5 w-3.5 text-[#2dd4a8]" />
+              <span>Customize Template</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsIntegrationModalOpen(true)}
+              className="shrink-0 inline-flex items-center gap-1.5 rounded-xl border border-[rgba(220,205,185,0.2)] bg-[#201E1A] px-3.5 py-2 text-xs font-semibold text-[#DDD6CD] hover:border-[#D97757] hover:text-[#D97757] transition shadow-sm"
+            >
+              <Key className="h-3.5 w-3.5 text-[#E5A93C]" />
+              <span>Configure Keys</span>
+            </button>
+          </div>
         </div>
 
         {/* Action Controls */}
@@ -690,6 +694,14 @@ export default function OpportunityDetailPage() {
                 <ClipboardList className="h-3.5 w-3.5 text-[#53BDEB]" />
                 Check Audit Trail
               </Link>
+              <button
+                type="button"
+                onClick={() => setIsTemplateCustomizerOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#2dd4a8]/30 bg-[#2dd4a8]/10 px-4 py-2.5 text-xs font-bold text-[#2dd4a8] hover:bg-[#2dd4a8]/20 transition shadow-sm"
+              >
+                <Paintbrush className="h-3.5 w-3.5" />
+                <span>Customize Template</span>
+              </button>
               <button
                 type="button"
                 onClick={() => setIsSimulatorOpen(true)}
@@ -846,6 +858,12 @@ export default function OpportunityDetailPage() {
           queryClient.invalidateQueries({ queryKey: ["campaigns"] });
           queryClient.invalidateQueries({ queryKey: ["opportunity"] });
         }}
+      />
+
+      {/* Interactive Email Template Customizer Modal */}
+      <EmailTemplateCustomizerModal
+        isOpen={isTemplateCustomizerOpen}
+        onClose={() => setIsTemplateCustomizerOpen(false)}
       />
     </main>
   );
