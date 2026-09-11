@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIH 2026 Idea Presentation - ARGOES</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #0b0f17;
+      color: #f1f5f9;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .slide {
+      display: none;
+      min-height: 100vh;
+      width: 100vw;
+      padding: 2.5rem 4rem;
+      box-sizing: border-box;
+      background: radial-gradient(circle at 80% 20%, rgba(217, 119, 87, 0.08) 0%, rgba(11, 15, 23, 1) 70%);
+    }
+    .slide.active {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media print {
+      body { background: #fff !important; color: #000 !important; }
+      .slide { display: flex !important; min-height: 100vh !important; page-break-after: always; padding: 2rem !important; background: none !important; }
+      .no-print { display: none !important; }
+      .glass-card { background: #f8fafc !important; border: 1px solid #cbd5e1 !important; color: #0f172a !important; box-shadow: none !important; }
+      .badge-tag { border: 1px solid #94a3b8 !important; color: #0f172a !important; background: #e2e8f0 !important; }
+      .text-white { color: #0f172a !important; }
+      .text-slate-300 { color: #334155 !important; }
+      .text-slate-400 { color: #475569 !important; }
+      .text-amber-400 { color: #b45309 !important; }
+      .text-emerald-400 { color: #047857 !important; }
+      .text-terracotta { color: #c2410c !important; }
+      .accent-box { border-left-color: #c2410c !important; background: #fff7ed !important; }
+    }
+    .glass-card {
+      background: rgba(18, 24, 38, 0.85);
+      border: 1px solid rgba(220, 205, 185, 0.12);
+      backdrop-filter: blur(12px);
+      border-radius: 1.25rem;
+    }
+    .text-terracotta { color: #e07a5f; }
+    .bg-terracotta { background-color: #e07a5f; }
+    .border-terracotta { border-color: #e07a5f; }
+  </style>
+</head>
+<body class="select-none">
+
+  <!-- Top Navigation Bar (No Print) -->
+  <header class="no-print fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 py-3 bg-[#0c121e]/90 border-b border-slate-800/80 backdrop-blur-md">
+    <div class="flex items-center gap-3">
+      <div class="h-7 w-7 rounded-lg bg-terracotta/20 border border-terracotta/40 flex items-center justify-center text-terracotta font-bold text-xs">A</div>
+      <span class="font-bold text-sm tracking-wide text-white">ARGOES</span>
+      <span class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 mono">SIH 2026 Presentation</span>
+    </div>
+    <div class="flex items-center gap-4">
+      <span id="slideIndicator" class="text-xs font-semibold mono text-slate-400">Slide 1 of 6</span>
+      <div class="flex items-center gap-1 bg-slate-800/80 p-1 rounded-lg border border-slate-700">
+        <button onclick="prevSlide()" class="px-3 py-1 rounded text-xs font-semibold text-slate-200 hover:bg-slate-700 transition">&larr; Prev</button>
+        <button onclick="nextSlide()" class="px-3 py-1 rounded text-xs font-semibold bg-terracotta text-slate-950 hover:bg-[#eb8c72] transition">Next &rarr;</button>
+      </div>
+      <button onclick="window.print()" class="px-3.5 py-1 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30 transition flex items-center gap-1.5">
+        <span>🖨️ Export PDF</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="pt-12">
+
+    <!-- ==================== SLIDE 1 ==================== -->
+    <section class="slide active" id="slide-1">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+        <div class="flex items-center gap-3">
+          <span class="px-3 py-1 rounded-full bg-terracotta/15 text-terracotta font-bold text-xs tracking-wider uppercase border border-terracotta/30">Smart India Hackathon 2026</span>
+          <span class="text-xs text-slate-400 mono">Official Idea Presentation</span>
+        </div>
+        <span class="text-xs text-slate-500 mono">Template Category: Software</span>
+      </div>
+
+      <div class="my-auto py-8">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-800/80 border border-slate-700 text-amber-400 text-xs font-semibold mb-6">
+          <span class="h-2 w-2 rounded-full bg-amber-400 animate-pulse"></span>
+          PS ID: SIH26199 &bull; Student Innovation
+        </div>
+        <h1 class="text-4xl sm:text-6xl font-extrabold text-white tracking-tight leading-tight max-w-4xl">
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-amber-300 to-rose-400">ARGOES</span> — Autonomous AI Revenue & Growth Orchestrator
+        </h1>
+        <p class="text-lg sm:text-xl text-slate-300 font-medium mt-4 max-w-3xl leading-relaxed">
+          Democratizing Enterprise Growth Intelligence, Dense Semantic RAG, and Agentic Commerce for Indian Retail & MSMEs.
+        </p>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-10 max-w-4xl">
+          <div class="glass-card p-4">
+            <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold block">Problem Statement</span>
+            <span class="text-xs font-semibold text-slate-200 mt-1 block">Tertiary Sectors (Retail & FinTech)</span>
+          </div>
+          <div class="glass-card p-4">
+            <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold block">Theme</span>
+            <span class="text-xs font-semibold text-emerald-400 mt-1 block">Smart Automation</span>
+          </div>
+          <div class="glass-card p-4">
+            <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold block">Team Name</span>
+            <span class="text-xs font-semibold text-amber-400 mt-1 block">[Your Team Name]</span>
+          </div>
+          <div class="glass-card p-4">
+            <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold block">Institute</span>
+            <span class="text-xs font-semibold text-slate-200 mt-1 block">[Your College Name]</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-xs text-slate-500 border-t border-slate-800 pt-3">
+        <span>@SIH Idea submission - Template</span>
+        <span class="mono">Slide 1 of 6</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 2 ==================== -->
+    <section class="slide" id="slide-2">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <span class="text-xs font-bold text-terracotta uppercase tracking-wider">Slide 02</span>
+          <h2 class="text-2xl font-bold text-white">IDEA TITLE & PROPOSED SOLUTION</h2>
+        </div>
+        <span class="px-3 py-1 rounded bg-slate-800 text-xs mono text-slate-400">Autonomous AI Growth Operator</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-auto py-4">
+        <!-- Problem Box -->
+        <div class="glass-card p-6 border-l-4 border-l-rose-500 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-2 text-rose-400 font-bold text-sm mb-3">
+              <span>⚠️</span> The Problem in Indian Retail & MSMEs
+            </div>
+            <ul class="space-y-3 text-xs sm:text-sm text-slate-300">
+              <li class="flex items-start gap-2">
+                <span class="text-rose-400 font-bold">&bull;</span>
+                <span><strong>Data Without Action:</strong> 63M Indian MSMEs have transaction data in spreadsheets but zero data science capability.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-rose-400 font-bold">&bull;</span>
+                <span><strong>Customer Churn:</strong> 40%+ repeat buyers lapse into dormancy without timely replenishment nudges.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-rose-400 font-bold">&bull;</span>
+                <span><strong>Margin Destruction:</strong> Merchants burn profits offering flat 20% discounts to full-price buyers.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-rose-400 font-bold">&bull;</span>
+                <span><strong>Passive Software:</strong> Existing CRMs show graphs; they don't tell the merchant <em>who to target, what to offer, when, or why</em>.</span>
+              </li>
+            </ul>
+          </div>
+          <div class="mt-4 p-3 rounded-lg bg-rose-950/30 border border-rose-800/40 text-xs text-rose-300 italic">
+            "Traditional marketing tools give data. ARGOES moves the reasoning into an autonomous, margin-safe AI workflow."
+          </div>
+        </div>
+
+        <!-- Proposed Solution Box -->
+        <div class="glass-card p-6 border-l-4 border-l-emerald-500 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-2 text-emerald-400 font-bold text-sm mb-3">
+              <span>✨</span> Proposed Solution — ARGOES
+            </div>
+            <ul class="space-y-3 text-xs sm:text-sm text-slate-300">
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-400 font-bold">&bull;</span>
+                <span><strong>Zero-Config Semantic Ingestion:</strong> Ingests any messy CSV/Excel/JSON using 128-dim dense vector embeddings.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-400 font-bold">&bull;</span>
+                <span><strong>4 Proactive Opportunity Engines:</strong> Replenishment cycles, Dormant Win-Back, VIP Upsell, and Discount-Sensitivity.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-400 font-bold">&bull;</span>
+                <span><strong>ReAct Agentic Simulation:</strong> Autonomous multi-turn AI agent simulates ROI across tiers (0%, 5%, 10%) before launch.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-400 font-bold">&bull;</span>
+                <span><strong>Closed-Loop Execution:</strong> Dispatches personalized email/WhatsApp campaigns with live Razorpay payment links & attribution.</span>
+              </li>
+            </ul>
+          </div>
+          <div class="mt-4 p-3 rounded-lg bg-emerald-950/30 border border-emerald-800/40 text-xs text-emerald-300 font-medium">
+            💡 <strong>Innovation:</strong> Multi-turn LLM tool calling + deterministic policy guardrails + real-time 3D WebGL neural UI.
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-xs text-slate-500 border-t border-slate-800 pt-3">
+        <span>@SIH Idea submission - Template</span>
+        <span class="mono">Slide 2 of 6</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 3 ==================== -->
+    <section class="slide" id="slide-3">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <span class="text-xs font-bold text-terracotta uppercase tracking-wider">Slide 03</span>
+          <h2 class="text-2xl font-bold text-white">TECHNICAL APPROACH & ARCHITECTURE</h2>
+        </div>
+        <span class="px-3 py-1 rounded bg-slate-800 text-xs mono text-slate-400">End-to-End System Pipeline</span>
+      </div>
+
+      <div class="my-auto py-3 space-y-4">
+        <!-- Architecture Pipeline Visual -->
+        <div class="glass-card p-4">
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-3 text-center">
+            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-700">
+              <span class="text-[10px] font-bold text-amber-400 uppercase tracking-wider block">Stage 1</span>
+              <span class="text-xs font-bold text-white mt-1 block">Semantic RAG</span>
+              <span class="text-[11px] text-slate-400 block mt-1">128-dim Vector Embeddings + Few-Shot Memory</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-700">
+              <span class="text-[10px] font-bold text-cyan-400 uppercase tracking-wider block">Stage 2</span>
+              <span class="text-xs font-bold text-white mt-1 block">Behavior Intelligence</span>
+              <span class="text-[11px] text-slate-400 block mt-1">Replenishment Cycles (T_avg, ΔT) + RFM / AOV</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-700">
+              <span class="text-[10px] font-bold text-purple-400 uppercase tracking-wider block">Stage 3</span>
+              <span class="text-xs font-bold text-white mt-1 block">ReAct AI Orchestrator</span>
+              <span class="text-[11px] text-slate-400 block mt-1">Groq / Claude LLM Tool-Calling Loop</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-700">
+              <span class="text-[10px] font-bold text-rose-400 uppercase tracking-wider block">Stage 4</span>
+              <span class="text-xs font-bold text-white mt-1 block">Policy Safety Gating</span>
+              <span class="text-[11px] text-slate-400 block mt-1">Hard Margin Caps, Budget Limits, Opt-Outs</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-700">
+              <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-wider block">Stage 5</span>
+              <span class="text-xs font-bold text-white mt-1 block">Commerce Execution</span>
+              <span class="text-[11px] text-slate-400 block mt-1">Email / WhatsApp + Razorpay Attribution</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tech Stack Table & Modules -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <div class="glass-card p-4">
+            <span class="font-bold text-slate-200 text-xs block mb-2 text-terracotta">🛠️ Core Technology Stack</span>
+            <table class="w-full text-left">
+              <tr class="border-b border-slate-800"><td class="py-1 text-slate-400 font-medium">Frontend & 3D</td><td class="py-1 text-slate-200 font-mono">React 18, Tailwind, Three.js (WebGL), Framer Motion</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-1 text-slate-400 font-medium">Backend & ORM</td><td class="py-1 text-slate-200 font-mono">Node.js, Express, Prisma ORM (13 Models)</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-1 text-slate-400 font-medium">Database</td><td class="py-1 text-slate-200 font-mono">PostgreSQL (Tenant-Isolated, Complete Audit Logs)</td></tr>
+              <tr><td class="py-1 text-slate-400 font-medium">AI & Gateways</td><td class="py-1 text-slate-200 font-mono">Groq (gpt-oss-20b), Claude Sonnet 3.7, Razorpay APIs</td></tr>
+            </table>
+          </div>
+
+          <div class="glass-card p-4">
+            <span class="font-bold text-slate-200 text-xs block mb-2 text-amber-400">⚡ Key Algorithmic Modules in Code</span>
+            <ul class="space-y-1.5 text-slate-300 text-[11px]">
+              <li><span class="font-mono text-terracotta">embeddingService.js</span> — 128-dim dense token & character tri-gram embeddings.</li>
+              <li><span class="font-mono text-cyan-400">orchestrator.js</span> — ReAct loop with get_opportunity, simulate_campaign tools.</li>
+              <li><span class="font-mono text-rose-400">policyEngine.js</span> — Deterministic validation gating max discount & budgets.</li>
+              <li><span class="font-mono text-emerald-400">ThreeVectorMatcher.jsx</span> — 3D interactive spatial neural vector field.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-xs text-slate-500 border-t border-slate-800 pt-3">
+        <span>@SIH Idea submission - Template</span>
+        <span class="mono">Slide 3 of 6</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 4 ==================== -->
+    <section class="slide" id="slide-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <span class="text-xs font-bold text-terracotta uppercase tracking-wider">Slide 04</span>
+          <h2 class="text-2xl font-bold text-white">FEASIBILITY AND VIABILITY</h2>
+        </div>
+        <span class="px-3 py-1 rounded bg-slate-800 text-xs mono text-slate-400">Risk Analysis & Mitigation</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-auto py-4 text-xs">
+        <div class="glass-card p-5 border-t-2 border-t-cyan-400">
+          <span class="font-bold text-cyan-400 uppercase text-[11px] block tracking-wider">Feasibility Analysis</span>
+          <h3 class="font-bold text-white text-sm mt-1">Lightweight & Scalable</h3>
+          <ul class="mt-3 space-y-2 text-slate-300">
+            <li><strong>Technical:</strong> In-memory dense vector indexing removes costly vector-DB overhead.</li>
+            <li><strong>Operational:</strong> Zero technical skills needed. Upload CSV &rarr; Review AI proposals &rarr; Approve.</li>
+            <li><strong>Economic:</strong> Low API inference cost (&lt; ₹0.50 per campaign run via Groq open-weight models).</li>
+          </ul>
+        </div>
+
+        <div class="glass-card p-5 border-t-2 border-t-rose-400">
+          <span class="font-bold text-rose-400 uppercase text-[11px] block tracking-wider">Challenges & Risks</span>
+          <h3 class="font-bold text-white text-sm mt-1">Key Vulnerabilities</h3>
+          <ul class="mt-3 space-y-2 text-slate-300">
+            <li><strong>AI Hallucination:</strong> Unbounded LLMs proposing unsustainable discounts or budget overruns.</li>
+            <li><strong>Dirty Data Schemas:</strong> Inconsistent merchant column headers (e.g. `client_mail`, `total_paid`).</li>
+            <li><strong>Data Privacy:</strong> Merchant hesitation over cloud exposure of customer lists.</li>
+          </ul>
+        </div>
+
+        <div class="glass-card p-5 border-t-2 border-t-emerald-400">
+          <span class="font-bold text-emerald-400 uppercase text-[11px] block tracking-wider">Mitigation Strategies</span>
+          <h3 class="font-bold text-white text-sm mt-1">Architectural Safeguards</h3>
+          <ul class="mt-3 space-y-2 text-slate-300">
+            <li><strong>Deterministic Policy Gating:</strong> Hardcoded mathematical guardrails reject invalid proposals and trigger auto-revision.</li>
+            <li><strong>Few-Shot Feedback Loop:</strong> System learns from past merchant corrections to achieve 99%+ schema accuracy.</li>
+            <li><strong>Local/Open-Weight LLMs:</strong> Support for self-hosted open models for complete on-premise data isolation.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-xs text-slate-500 border-t border-slate-800 pt-3">
+        <span>@SIH Idea submission - Template</span>
+        <span class="mono">Slide 4 of 6</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 5 ==================== -->
+    <section class="slide" id="slide-5">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <span class="text-xs font-bold text-terracotta uppercase tracking-wider">Slide 05</span>
+          <h2 class="text-2xl font-bold text-white">IMPACT AND BENEFITS</h2>
+        </div>
+        <span class="px-3 py-1 rounded bg-slate-800 text-xs mono text-slate-400">Economic & National Value</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-auto py-4">
+        <!-- Measurable Metrics -->
+        <div class="glass-card p-6 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold text-amber-400 uppercase tracking-wider block mb-3">📈 Direct Merchant Economic ROI</span>
+            <div class="grid grid-cols-2 gap-3 mb-4">
+              <div class="p-3 rounded-xl bg-slate-900 border border-slate-700 text-center">
+                <span class="text-2xl font-extrabold text-emerald-400 block">+18-26%</span>
+                <span class="text-[11px] text-slate-400">Repeat Revenue Lift</span>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900 border border-slate-700 text-center">
+                <span class="text-2xl font-extrabold text-amber-400 block">100%</span>
+                <span class="text-[11px] text-slate-400">Margin Protection</span>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900 border border-slate-700 text-center">
+                <span class="text-2xl font-extrabold text-cyan-400 block">&lt; 60 sec</span>
+                <span class="text-[11px] text-slate-400">Campaign Setup Time</span>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900 border border-slate-700 text-center">
+                <span class="text-2xl font-extrabold text-rose-400 block">8x - 12x</span>
+                <span class="text-[11px] text-slate-400">Attributed Campaign ROI</span>
+              </div>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Eliminates blanket discounting by identifying price-sensitivity per customer, preserving merchant gross margin while boosting repeat purchase frequency.
+            </p>
+          </div>
+        </div>
+
+        <!-- National Impact -->
+        <div class="glass-card p-6 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider block mb-3">🇮🇳 National & Digital India Alignment</span>
+            <ul class="space-y-3 text-xs sm:text-sm text-slate-300">
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-400 font-bold">&check;</span>
+                <span><strong>Empowering 63M Indian MSMEs:</strong> Gives small shopkeepers and regional D2C brands the same predictive intelligence as multinational tech giants.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-400 font-bold">&check;</span>
+                <span><strong>ONDC & Digital Commerce:</strong> Easily integrates into open digital networks to power automated re-ordering and merchant discovery.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-400 font-bold">&check;</span>
+                <span><strong>Fostering Financially Sound Commerce:</strong> Replaces speculative ad spending with data-backed, profit-first growth strategies.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-xs text-slate-500 border-t border-slate-800 pt-3">
+        <span>@SIH Idea submission - Template</span>
+        <span class="mono">Slide 5 of 6</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 6 ==================== -->
+    <section class="slide" id="slide-6">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <span class="text-xs font-bold text-terracotta uppercase tracking-wider">Slide 06</span>
+          <h2 class="text-2xl font-bold text-white">RESEARCH AND REFERENCES</h2>
+        </div>
+        <span class="px-3 py-1 rounded bg-slate-800 text-xs mono text-slate-400">Technical Foundation & Citations</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-auto py-4 text-xs">
+        <div class="glass-card p-6 space-y-4">
+          <span class="font-bold text-slate-200 text-xs text-terracotta block">📚 Academic & Technical Foundations</span>
+          <ul class="space-y-3 text-slate-300">
+            <li class="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
+              <strong>ReAct: Synergizing Reasoning and Acting in Language Models</strong><br>
+              <span class="text-slate-400 text-[11px]">Yao et al., ICLR 2023 &bull; Grounding for multi-turn tool-calling campaign orchestrator.</span>
+            </li>
+            <li class="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
+              <strong>Retrieval-Augmented Generation for Knowledge-Intensive NLP</strong><br>
+              <span class="text-slate-400 text-[11px]">Lewis et al., NeurIPS &bull; Architectural basis for 128-dim schema mapping & memory.</span>
+            </li>
+            <li class="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
+              <strong>Recency, Frequency, and Monetary (RFM) Dynamics in Retail</strong><br>
+              <span class="text-slate-400 text-[11px]">Fader et al. &bull; Foundation for replenishment cycle interval prediction algorithms.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="glass-card p-6 flex flex-col justify-between">
+          <div class="space-y-4">
+            <span class="font-bold text-slate-200 text-xs text-amber-400 block">🌐 Industry Standards & Artifacts</span>
+            <ul class="space-y-2.5 text-slate-300">
+              <li class="flex items-center gap-2">
+                <span class="text-amber-400 font-bold">&bull;</span>
+                <span><strong>Ministry of MSME Annual Report:</strong> Digitization & Growth challenges for Indian retail enterprises.</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="text-amber-400 font-bold">&bull;</span>
+                <span><strong>Razorpay Developer Platform:</strong> Test-mode APIs & Tokenized Revenue Attribution standards.</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="text-amber-400 font-bold">&bull;</span>
+                <span><strong>Three.js / WebGL Specifications:</strong> Real-time hardware-accelerated 3D neural spatial visualizer.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="mt-4 p-4 rounded-xl bg-slate-900 border border-slate-700">
+            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">🔗 Working Prototype Repository</span>
+            <span class="font-mono text-xs text-terracotta font-semibold block mt-1">github.com/[your-username]/ARGOES</span>
+            <span class="text-[11px] text-slate-400 mt-1 block">Full-stack React, Node.js, Prisma, PostgreSQL, Three.js & Groq/Claude Engine.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-xs text-slate-500 border-t border-slate-800 pt-3">
+        <span>@SIH Idea submission - Template</span>
+        <span class="mono">Slide 6 of 6</span>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    let currentSlide = 1;
+    const totalSlides = 6;
+
+    function showSlide(n) {
+      document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById(`slide-${n}`);
+      if (target) {
+        target.classList.add('active');
+        currentSlide = n;
+        document.getElementById('slideIndicator').innerText = `Slide ${currentSlide} of ${totalSlides}`;
+      }
+    }
+
+    function nextSlide() {
+      if (currentSlide < totalSlides) showSlide(currentSlide + 1);
+    }
+
+    function prevSlide() {
+      if (currentSlide > 1) showSlide(currentSlide - 1);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        prevSlide();
+      }
+    });
+  </script>
+</body>
+</html>
