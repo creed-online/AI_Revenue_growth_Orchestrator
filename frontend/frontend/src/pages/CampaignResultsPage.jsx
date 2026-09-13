@@ -53,6 +53,8 @@ export default function CampaignResultsPage() {
   const { data, isLoading, isError } = useQuery({
     queryKey: ["campaign-results", campaignId],
     queryFn: () => fetchCampaignResults(campaignId),
+    refetchInterval: 4000,
+    refetchOnWindowFocus: true,
   });
 
   const measure = useMutation({
@@ -155,6 +157,13 @@ export default function CampaignResultsPage() {
             </span>
             <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-mono">
               Campaign #{campaign.id}
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[10px] font-semibold text-emerald-400">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              </span>
+              Live Tracking Active
             </span>
           </div>
           <h1 className="font-display mt-1 text-2xl sm:text-3xl font-extrabold text-white">

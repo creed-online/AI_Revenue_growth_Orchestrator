@@ -95,7 +95,7 @@ export async function measureCampaignResults(campaignId) {
 
   // 1. Live Funnel Aggregations from PostgreSQL
   const deliveredNotifications = await prisma.notificationSend.findMany({
-    where: { campaignId: campaign.id, emailSent: true },
+    where: { campaignId: campaign.id },
   });
 
   const deliveredCount = deliveredNotifications.length;
@@ -129,13 +129,9 @@ export async function measureCampaignResults(campaignId) {
       ? 0.0
       : totalCost > 0
         ? roundMoney(netRevenue / totalCost)
-        : netRevenue > 0
-          ? 9.99
-          : 0.0;
+        : 0.0;
 
-  // 4. Upsert/Save CampaignResult in PostgreSQL
-  await prisma.campaignResult.deleteMany({ where: { campaignId: campaign.id } });
-
+  // 4. Record Measured Result Snapshot
   const result = await prisma.campaignResult.create({
     data: {
       campaignId: campaign.id,
@@ -144,27 +140,20 @@ export async function measureCampaignResults(campaignId) {
       conversions,
       conversionRate: actualConversionRate,
       revenue,
-      campaignCost,
       discountCost,
+      campaignCost,
       netRevenue,
       roi,
     },
   });
 
-  // 5. Update Campaign State
+  // Mark campaign completed
   await prisma.campaign.update({
     where: { id: campaign.id },
-    data: {
-      status: "completed",
-      completedAt: campaign.completedAt || new Date(),
-      actualRevenue: revenue,
-      actualCost: totalCost,
-      actualRoi: roi,
-      expectedRoi: predictedRoi,
-    },
+    data: { status: "completed" },
   });
 
-  // 6. Record AuditLog
+  // Audit Log
   await prisma.auditLog.create({
     data: {
       merchantId: campaign.merchantId,
@@ -192,8 +181,10 @@ export async function measureCampaignResults(campaignId) {
 
   const refreshed = await getCampaignById(campaign.id);
   return buildResultsPayload(refreshed, result, {
+    totalDelivered: reach,
     openedCount,
     clickedCount,
+    conversions,
     attributedOrders,
   });
 }
@@ -216,20 +207,49 @@ function buildResultsPayload(campaign, result, extras = {}) {
       : 0);
 
   const notifications = campaign.notifications || [];
+  const deliveredCount = extras.totalDelivered ?? (result?.reach || notifications.length || campaign.audienceSize || 0);
   const openedCount = extras.openedCount ?? notifications.filter((n) => n.openedAt !== null).length;
   const clickedCount = extras.clickedCount ?? notifications.filter((n) => n.clickedAt !== null).length;
   const attributedOrders = extras.attributedOrders ?? campaign.orders ?? [];
+  const conversions = extras.conversions ?? (result?.conversions || new Set(attributedOrders.map((o) => o.customerId)).size);
+
+  const audienceSize = campaign.audienceSize || result?.audienceSize || deliveredCount || 0;
+  const reach = deliveredCount > 0 ? deliveredCount : audienceSize;
+  const conversionRate = reach > 0 ? Number((conversions / reach).toFixed(4)) : (result?.conversionRate || 0);
+
+  // Dynamic real-time actual financial metrics
+  let actualMetrics = result;
+  if (!actualMetrics && attributedOrders.length > 0) {
+    const revenue = roundMoney(attributedOrders.reduce((sum, o) => sum + (Number(o.totalAmount) || 0), 0));
+    const discountCost = roundMoney(attributedOrders.reduce((sum, o) => sum + (Number(o.discountAmount) || 0), 0));
+    const campaignCost = roundMoney(reach * 0.50);
+    const totalCost = roundMoney(discountCost + campaignCost);
+    const netRevenue = roundMoney(revenue - totalCost);
+    const roi = revenue === 0 ? 0.0 : (totalCost > 0 ? roundMoney(netRevenue / totalCost) : 0);
+
+    actualMetrics = {
+      audienceSize,
+      reach,
+      conversions,
+      conversionRate,
+      revenue,
+      discountCost,
+      campaignCost,
+      netRevenue,
+      roi,
+    };
+  }
 
   return {
     campaign,
     funnel: {
-      audienceSize: campaign.audienceSize || result?.audienceSize || 0,
-      delivered: result?.reach || notifications.length || 0,
+      audienceSize,
+      delivered: reach,
       opened: openedCount,
       clicked: clickedCount,
-      conversions: result?.conversions || new Set(attributedOrders.map((o) => o.customerId)).size,
+      conversions,
       totalOrders: attributedOrders.length,
-      conversionRate: result?.conversionRate || 0,
+      conversionRate,
     },
     predicted: {
       audienceSize: campaign.audienceSize,
@@ -241,25 +261,25 @@ function buildResultsPayload(campaign, result, extras = {}) {
       roi: predictedRoi,
       offerValue: campaign.offerValue,
     },
-    actual: result
+    actual: actualMetrics
       ? {
-          audienceSize: result.audienceSize,
-          reach: result.reach,
-          conversions: result.conversions,
-          conversionRate: result.conversionRate,
-          revenue: result.revenue,
-          discountCost: result.discountCost,
-          campaignCost: result.campaignCost,
-          netRevenue: result.netRevenue,
-          roi: result.roi,
+          audienceSize: actualMetrics.audienceSize,
+          reach: actualMetrics.reach,
+          conversions: actualMetrics.conversions,
+          conversionRate: actualMetrics.conversionRate,
+          revenue: actualMetrics.revenue,
+          discountCost: actualMetrics.discountCost,
+          campaignCost: actualMetrics.campaignCost,
+          netRevenue: actualMetrics.netRevenue,
+          roi: actualMetrics.roi,
         }
       : null,
-    delta: result
+    delta: actualMetrics
       ? {
-          revenue: roundMoney(result.revenue - predictedRevenue),
-          netRevenue: roundMoney(result.netRevenue - predictedNet),
-          roi: roundMoney(result.roi - predictedRoi),
-          conversionRate: Number((result.conversionRate - (chosen?.expectedConversion ?? 0)).toFixed(4)),
+          revenue: roundMoney(actualMetrics.revenue - predictedRevenue),
+          netRevenue: roundMoney(actualMetrics.netRevenue - predictedNet),
+          roi: roundMoney(actualMetrics.roi - predictedRoi),
+          conversionRate: Number((actualMetrics.conversionRate - (chosen?.expectedConversion ?? 0)).toFixed(4)),
         }
       : null,
     attributedOrders: attributedOrders.map((o) => ({
@@ -284,14 +304,34 @@ function buildResultsPayload(campaign, result, extras = {}) {
 }
 
 /**
- * Get predicted vs actual without re-measuring.
+ * Get predicted vs actual with live real-time funnel aggregation.
  */
 export async function getCampaignResults(campaignId) {
-  const campaign = await getCampaignById(campaignId);
+  const id = Number(campaignId);
+  const campaign = await getCampaignById(id);
   if (!campaign) return { error: "not_found" };
 
+  // 1. Live count directly from PostgreSQL without 50-row limit
+  const [totalDelivered, openedCount, clickedCount] = await Promise.all([
+    prisma.notificationSend.count({ where: { campaignId: id } }),
+    prisma.notificationSend.count({ where: { campaignId: id, openedAt: { not: null } } }),
+    prisma.notificationSend.count({ where: { campaignId: id, clickedAt: { not: null } } }),
+  ]);
+
+  // 2. Real Attributed Orders from PostgreSQL
+  const attributedOrders = await prisma.order.findMany({
+    where: { campaignId: id },
+    include: { customer: true, items: { include: { product: true } } },
+    orderBy: { createdAt: "desc" },
+  });
+
   const latest = campaign.results?.[0] || null;
-  return buildResultsPayload(campaign, latest);
+  return buildResultsPayload(campaign, latest, {
+    totalDelivered,
+    openedCount,
+    clickedCount,
+    attributedOrders,
+  });
 }
 
 /**
