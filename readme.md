@@ -46,7 +46,7 @@ Predict replenishment windows • Propose discount campaigns • Execute & attri
 
 **ARGO** is an autonomous AI revenue orchestration platform built for D2C (Direct-to-Consumer) merchants. It connects to your customer and order data, identifies replenishment and re-engagement opportunities using AI, proposes optimised discount campaigns with full policy guardrails, and then executes them — sending real emails, tracking opens/clicks, and attributing payments.
 
-> Built for **Razorpay Buildathon Track 01** — demonstrates a complete agentic AI loop: sense → reason → propose → approve → execute → measure.
+> A complete agentic AI loop: sense → reason → propose → approve → execute → measure.
 
 ### The ARGO Loop
 
@@ -496,6 +496,6 @@ MIT — see [LICENSE](LICENSE) for details.
 
 <div align="center">
 
-Built for **Razorpay Buildathon 2025** • ARGO — AI Revenue & Growth Orchestrator
+ARGO — AI Revenue & Growth Orchestrator
 
 </div>
